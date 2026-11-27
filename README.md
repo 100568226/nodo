@@ -2,4 +2,16 @@
 
 # nodo
 
-Created in [T3 Code](https://t3.codes).
+Revista digital de noticias breves sobre tecnología. Práctica de Interfaces de Usuario (grupo 13).
+
+Hecha solo con HTML, CSS y JavaScript. Para verla basta con abrir `index.html` en el navegador.
+
+## Páginas
+
+- `index.html`: últimas noticias
+- `explorar.html`: búsqueda, categorías y etiquetas
+- `indice.html`: noticias por categoría y archivo por meses
+- `guardados.html`: noticias guardadas en este navegador
+- `noticia.html?id=...`: lectura de una noticia, con ajustes de tema y tamaño de letra
+
+Los guardados, el idioma, el tema y el tamaño de letra se guardan con `localStorage`.
