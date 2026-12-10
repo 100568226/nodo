@@ -146,11 +146,15 @@ function traducirPagina() {
     el.placeholder = t(el.dataset.tPlaceholder);
   });
   document.querySelectorAll(".boton-idioma").forEach(function (boton) {
-    boton.textContent = idioma == "es" ? "ES / EN" : "EN / ES";
+    boton.classList.toggle("en", idioma == "en");
+    boton.setAttribute("aria-label", idioma == "es" ? "Cambiar a inglés" : "Switch to Spanish");
   });
 }
 
 function cambiarIdioma() {
+  document.querySelectorAll(".boton-idioma").forEach(function (boton) {
+    boton.classList.add("animar");
+  });
   idioma = idioma == "es" ? "en" : "es";
   localStorage.setItem("idioma", idioma);
   traducirPagina();
