@@ -15,3 +15,7 @@ Hecha solo con HTML, CSS y JavaScript. Para verla basta con abrir `index.html` e
 - `noticia.html?id=...`: lectura de una noticia, con ajustes de tema y tamaño de letra
 
 Los guardados, el idioma, el tema y el tamaño de letra se guardan con `localStorage`.
+
+## Memoria
+
+La memoria está en `doc/` (Typst). Ver `doc/README.md`.
