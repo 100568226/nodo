@@ -54,6 +54,7 @@ body.letra-grande { --letra: 20px; }
 
 a {
   color: inherit;
+  text-underline-offset: 3px;
 }
 
 button {
@@ -106,8 +107,9 @@ button {
 
 .nav a.activo {
   background: var(--gris);
-  border-color: var(--borde);
-  text-decoration: underline;
+  border-color: transparent;
+  text-decoration: none;
+  font-weight: 500;
 }
 
 /* interruptor de idioma */
