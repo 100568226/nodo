@@ -63,15 +63,29 @@ function actualizarUrl() {
 }
 
 function pintarFiltros() {
-  let html = `<button class="chip ${categoria == "todas" ? "activo" : ""}" data-categoria="todas">${t("todas")}</button>`;
+  // categorias: siempre se muestra «Todas» para poder quitar el filtro de un clic
+  let html = `<button class="chip ${categoria == "todas" ? "activo" : ""}" data-categoria="todas" aria-pressed="${categoria == "todas"}">${t("todas")}</button>`;
   for (const clave in categorias) {
-    html += `<button class="chip ${categoria == clave ? "activo" : ""}" data-categoria="${clave}">${nombreCategoria(clave)}</button>`;
+    const activa = categoria == clave;
+    html += `<button class="chip ${activa ? "activo" : ""}" data-categoria="${clave}" aria-pressed="${activa}">${nombreCategoria(clave)}</button>`;
   }
   document.getElementById("categorias").innerHTML = html;
 
+  // etiquetas: acceso visible desde la propia página, no solo desde los resultados
   html = "";
+  for (const clave in etiquetas) {
+    const activa = etiqueta == clave;
+    html += `<button class="chip ${activa ? "activo" : ""}" data-etiqueta="${clave}" aria-pressed="${activa}">${nombreEtiqueta(clave)}</button>`;
+  }
+  document.getElementById("etiquetas").innerHTML = html;
+
+  // filtros activos: se indica el tipo para no confundir «IA» categoría con «IA» etiqueta
+  html = "";
+  if (categoria != "todas") {
+    html += `<button class="chip activo" id="quitar-categoria">${t("categoria")}: ${nombreCategoria(categoria)} · ${t("quitar").toLowerCase()}</button>`;
+  }
   if (etiqueta) {
-    html += `<button class="chip activo" id="quitar-etiqueta">${nombreEtiqueta(etiqueta)} · ${t("quitar").toLowerCase()}</button>`;
+    html += `<button class="chip activo" id="quitar-etiqueta">${t("etiqueta")}: ${nombreEtiqueta(etiqueta)} · ${t("quitar").toLowerCase()}</button>`;
   }
   if (etiqueta || busqueda || categoria != "todas") {
     html += `<button class="enlace" id="limpiar">${t("limpiarFiltros")}</button>`;
@@ -147,11 +161,16 @@ document.addEventListener("click", function (e) {
     pintarPagina();
   }
   if (e.target.dataset.etiqueta) {
-    etiqueta = e.target.dataset.etiqueta;
+    // pulsar de nuevo la etiqueta activa la quita
+    etiqueta = e.target.dataset.etiqueta == etiqueta ? "" : e.target.dataset.etiqueta;
     pintarPagina();
   }
   if (e.target.id == "quitar-etiqueta") {
     etiqueta = "";
+    pintarPagina();
+  }
+  if (e.target.id == "quitar-categoria") {
+    categoria = "todas";
     pintarPagina();
   }
   if (e.target.id == "limpiar" || e.target.id == "limpiar-todo") {
