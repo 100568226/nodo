@@ -571,6 +571,7 @@ La accesibilidad se ha tenido en cuenta desde el diseño, sobre todo por el perf
 - *Estado comunicado a tecnologías de apoyo:* los botones de tema y tamaño y los chips de categoría y etiquetas de Explorar usan `aria-pressed`, el botón de ajustes usa `aria-expanded` y el interruptor de idioma tiene un `aria-label` que dice a qué idioma cambia.
 - *Idioma del documento:* el atributo `lang` del elemento `html` se actualiza al cambiar entre español e inglés, para que los lectores de pantalla pronuncien bien el contenido.
 - *Navegación por teclado:* todos los controles son elementos `button` o `a` nativos y tienen un indicador de foco visible (`:focus-visible` con contorno de 2 px).
+- *Sin enlaces redundantes:* el logotipo lleva a la portada solo con el ratón (`aria-hidden` y `tabindex="-1"`), de forma que el teclado y los lectores de pantalla encuentran un único enlace a la portada, el de «Inicio», con un texto que describe su destino.
 - *Texto escalable:* tres tamaños de letra y unidades relativas a la variable `--letra`.
 
 #figure(
@@ -586,26 +587,67 @@ La accesibilidad se ha tenido en cuenta desde el diseño, sobre todo por el perf
 
 == Evaluación con WAVE
 
-Se ha evaluado cada página con la extensión de navegador de WAVE @wave. La @tab-wave recoge los resultados.
-
-#pendiente[pasar la extensión WAVE por las cinco páginas (con un tema y un idioma cualquiera) y anotar errores, errores de contraste y avisos. Añadir una captura de WAVE de al menos una página y comentar cómo se corrigió cada error.]
+Se ha evaluado el sitio con la extensión de navegador de WAVE @wave, tal y como pide el enunciado. La extensión analiza la página tal como se muestra en el navegador, de modo que revisa también el contenido que genera el JavaScript. Además de las cinco páginas, se han revisado los estados interactivos (búsqueda con resultados y sin resultados, ajustes de lectura abiertos, noticia guardada y noticia no encontrada), los tres temas de color y los dos idiomas, porque la paleta activa cambia los colores que se miden y la interfaz se ofrece en español y en inglés: 17 evaluaciones en total. La @tab-wave resume los resultados por página.
 
 #figure(
   table(
     columns: (1.5fr, 1fr, 1fr, 1fr),
     table.header[Página][Errores][Contraste][Avisos],
-    [`index.html`], [–], [–], [–],
-    [`explorar.html`], [–], [–], [–],
-    [`indice.html`], [–], [–], [–],
-    [`guardados.html`], [–], [–], [–],
-    [`noticia.html`], [–], [–], [–],
+    [`index.html`], [0], [0], [1],
+    [`explorar.html`], [0], [0], [1],
+    [`indice.html`], [0], [0], [1],
+    [`guardados.html`], [0], [0], [1],
+    [`noticia.html`], [0], [0], [1],
   ),
-  caption: [Resultados de WAVE por página.],
+  caption: [Resultados de WAVE por página, con el tema claro y el idioma español. Los estados interactivos, los otros dos temas y el inglés dan los mismos números.],
 ) <tab-wave>
+
+La @fig-wave recoge la extensión sobre la portada: sin errores, sin errores de contraste y con una puntuación AIM de 10 sobre 10.
+
+#figure(
+  marco("img/accesibilidad/wave-index.png"),
+  caption: [La extensión de WAVE sobre `index.html`: 0 errores y 0 errores de contraste, con el aviso del enlace redundante.],
+) <fig-wave>
+
+=== El error de contraste detectado y corregido
+
+En la primera pasada, WAVE detectó un error de contraste en el interruptor de idioma («Very low contrast», 1,16:1): medía el texto de la etiqueta activa contra el fondo claro del botón. En pantalla eso no ocurre, porque la etiqueta activa se apoya sobre la píldora oscura que se desliza, pero esa píldora es el pseudo-elemento `::before` y WAVE no la tiene en cuenta al medir. Se ha corregido dando a la etiqueta activa el mismo relleno oscuro como fondo real, sin quitar la píldora que se desliza (`css/estilos.css`):
+
+```css
+.boton-idioma:not(.en) span:nth-child(1),
+.boton-idioma.en span:nth-child(2) {
+  color: var(--activo-texto);
+  background: var(--activo-fondo);
+  border-radius: 999px;
+}
+```
+
+Así la etiqueta activa tiene el mismo contraste que el resto de la interfaz (17,4:1 en el tema claro, @tab-contraste) y WAVE no reporta ya errores de contraste en ninguno de los tres temas.
+
+=== El aviso del enlace redundante
+
+El único aviso de todas las evaluaciones es «Redundant link»: WAVE señala que el logotipo y el enlace «Inicio» llevan a la misma dirección. Se ha revisado y no se retira ninguno de los dos: pulsar el logotipo para volver a la portada es una convención esperada y el propio análisis valora el patrón *B1* _Multiple ways to navigate_, ofrecer varias formas de llegar al mismo sitio (@analisis). Eso sí, para que la redundancia no pese al usar el teclado ni un lector de pantalla, el enlace del logotipo se ha marcado como decorativo (`aria-hidden="true"` y `tabindex="-1"`), de modo que lo único que se anuncia y se recorre es el enlace «Inicio», con un texto que deja claro su destino. El aviso sigue apareciendo en el informe porque WAVE lo deduce del código, no de cómo se usa la página.
+
+Como recuerda la propia extensión, ninguna herramienta sustituye la revisión manual: las medidas del apartado anterior se han comprobado además navegando con teclado y con lector de pantalla.
 
 == Validación W3C
 
-#pendiente[validar los cinco HTML con el W3C Markup Validation Service (#link("https://validator.w3.org/")[validator.w3.org]) e indicar aquí el resultado.]
+Antes de entregar, los cinco HTML se han validado con el W3C Markup Validation Service (#link("https://validator.w3.org/")[validator.w3.org]), enviando el código fuente de cada página. Las cinco validan sin errores ni avisos, como resume la @tab-w3c.
+
+#figure(
+  table(
+    columns: (1.5fr, 1fr, 1fr),
+    table.header[Página][Errores][Avisos],
+    [`index.html`], [0], [0],
+    [`explorar.html`], [0], [0],
+    [`indice.html`], [0], [0],
+    [`guardados.html`], [0], [0],
+    [`noticia.html`], [0], [0],
+  ),
+  caption: [Resultados del W3C Markup Validation Service por página.],
+) <tab-w3c>
+
+El validador comprueba el código fuente de cada página. El contenido que genera el JavaScript (listas de noticias, tarjetas, resultados de búsqueda y panel de ajustes) sigue esa misma estructura, con elementos semánticos y los atributos ARIA que ha revisado WAVE en el apartado anterior.
 
 = Evaluación de usabilidad <usabilidad>
 
