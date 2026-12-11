@@ -140,7 +140,7 @@ button {
 }
 
 .boton-idioma.animar span {
-  transition: color 0.2s;
+  transition: color 0.2s, background-color 0.25s;
 }
 
 .boton-idioma::before {
@@ -162,9 +162,14 @@ button {
   transform: translateX(100%);
 }
 
-.boton-idioma:not(.en) span:first-child,
-.boton-idioma.en span:last-child {
+/* etiqueta activa del interruptor: además de la píldora deslizante (::before),
+   lleva el relleno oscuro como fondo real, porque las herramientas de medición
+   de contraste (WAVE) no ven los pseudo-elementos */
+.boton-idioma:not(.en) span:nth-child(1),
+.boton-idioma.en span:nth-child(2) {
   color: var(--activo-texto);
+  background: var(--activo-fondo);
+  border-radius: 999px;
 }
 
 .idioma-movil,
@@ -222,6 +227,19 @@ button {
   background: var(--gris);
   text-decoration: underline;
   font-weight: 500;
+}
+
+.grupo-filtros-titulo {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--suave);
+  margin: 0;
+}
+
+.grupo-filtros .chips {
+  margin: 8px 0 16px;
 }
 
 .enlace {
@@ -434,10 +452,20 @@ mark {
   position: fixed;
   top: 0;
   left: 0;
-  height: 4px;
-  width: 0;
-  background: var(--texto);
+  height: 6px;
+  width: 100%;
+  background: var(--linea);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   z-index: 10;
+}
+
+/* relleno de la barra: su ancho lo fija la variable --progreso desde el JS */
+.progreso::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--progreso, 0%);
+  background: var(--texto);
 }
 
 .noticia {
@@ -481,6 +509,13 @@ mark {
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
+}
+
+/* acceso directo a Guardados cuando la noticia está guardada */
+.acciones .enlace-guardados {
+  font-size: 13px;
+  padding: 7px 0;
+  color: var(--texto);
 }
 
 .ajustes {

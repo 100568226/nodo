@@ -52,9 +52,9 @@
 
 = Introducción
 
-Este documento recoge el proceso de diseño y la implementación de *nodo*, una revista digital de noticias breves sobre tecnología y grandes empresas tecnológicas. El caso práctico pide diseñar una plataforma web de publicaciones que combine la maquetación de una revista digital con funciones de personalización de la lectura y marcadores, y que funcione en escritorio, tablet y móvil.
+Este documento recoge el proceso de diseño y la implementación de *nodo*, una revista digital de noticias breves sobre tecnología y grandes empresas tecnológicas. El caso práctico pide diseñar una plataforma web de publicaciones que combine la maquetación de una revista digital con funcionalidades interactivas de personalización de la lectura, marcadores y comentarios, y que funcione en escritorio, tablet y móvil.
 
-El objetivo de nodo es que cualquier persona pueda leer una noticia de tecnología en pocos minutos, con comodidad y sin ruido: titular claro, resumen corto, tiempo de lectura y nada de publicidad intrusiva. Sobre esa idea se han construido los requisitos obligatorios del enunciado (tres temas de color, tamaño de letra, barra de progreso, tiempo de lectura, guardados, filtro por etiquetas, índice automático y buscador con resaltado) y algunas funciones propias, como el cambio de idioma entre español e inglés o las noticias relacionadas.
+El objetivo de nodo es que cualquier persona pueda leer una noticia de tecnología en pocos minutos, con comodidad y sin ruido: titular claro, resumen corto, tiempo de lectura y nada de publicidad intrusiva. Sobre esa idea se han construido los requisitos obligatorios del enunciado (tres temas de color, tamaño de letra, barra de progreso, tiempo de lectura, guardados, filtro por etiquetas, índice automático y buscador con resaltado) y algunas funciones propias, como el cambio de idioma entre español e inglés o las noticias relacionadas. Los comentarios entre lectores, también citados en el enunciado, se han quedado fuera del prototipo porque exigen un servidor y cuentas de usuario, como se justifica en @sugerencias.
 
 Para llegar al diseño se ha seguido una metodología centrada en el usuario, cuyas fases dan estructura a esta memoria:
 
@@ -217,7 +217,7 @@ Se han definido tres perfiles de usuario: Elena y Marcos son propios del grupo y
   align(left)[_Que cualquier persona pueda leer una noticia de tecnología en pocos minutos, con comodidad y sin ruido, desde el móvil o el ordenador._],
 ))
 
-El público son personas interesadas en la actualidad tecnológica que buscan una lectura rápida, sencilla y accesible, en el móvil durante los trayectos y en el portátil en casa. La lectura se organiza en una sola columna: titular, resumen y tiempo de lectura, sin anuncios. Como límite consciente del alcance, los artículos guardados y las preferencias se conservan en el navegador del usuario, sin cuentas ni servidor.
+El público son personas interesadas en la actualidad tecnológica que buscan una lectura rápida, sencilla y accesible, en el móvil durante los trayectos y en el portátil en casa. La lectura se organiza en una sola columna: titular, resumen y tiempo de lectura, sin anuncios. Como límite consciente del alcance, los artículos guardados y las preferencias se conservan en el navegador del usuario, sin cuentas ni servidor, y por esa misma razón no hay comentarios de los lectores (@sugerencias).
 
 == Funcionalidades
 
@@ -434,22 +434,38 @@ function minutosLectura(noticia) {
 }
 ```
 
-La *barra de progreso* es un elemento fijo en la parte superior cuya anchura se actualiza con el desplazamiento:
+La *barra de progreso* es un elemento fijo en la parte superior de 6 px, formado por una pista de fondo siempre visible y por un relleno cuyo ancho controla la variable CSS `--progreso`, de forma que la barra se percibe desde el inicio de la lectura y no solo cuando avanza:
+
+```css
+.progreso {
+  height: 6px;
+  background: var(--linea);
+}
+.progreso::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--progreso, 0%);
+  background: var(--texto);
+}
+```
+
+El ancho del relleno se actualiza con el desplazamiento desde el JavaScript:
 
 ```js
 function moverProgreso() {
   const total = document.documentElement.scrollHeight - window.innerHeight;
   let porcentaje = 100;
   if (total > 0) porcentaje = (window.scrollY / total) * 100;
-  document.getElementById("progreso").style.width = porcentaje + "%";
+  document.getElementById("progreso").style.setProperty("--progreso", porcentaje + "%");
 }
 ```
 
-Al final de cada noticia aparecen sus etiquetas, que llevan a Explorar ya filtrado, y hasta tres *noticias relacionadas*, elegidas por coincidencia de categoría y de etiquetas.
+Cuando la noticia está guardada, junto al botón «#sym.checkmark Noticia guardada» aparece el enlace «Ver guardados #sym.arrow», pensado sobre todo para el móvil, donde esa sección está dentro del menú. Al final de cada noticia aparecen sus etiquetas, que llevan a Explorar ya filtrado, y hasta tres *noticias relacionadas*, elegidas por coincidencia de categoría y de etiquetas.
 
 === Explorar
 
-Explorar (@fig-impl-explorar) combina buscador, categorías y etiquetas. El estado se refleja en la URL (`?q=IA&etiqueta=privacidad`), así que una búsqueda se puede compartir o recargar. Encima de los resultados se indica el número de resultados y el término; en cada resultado, dónde coincide («Coincide en el título, las etiquetas»).
+Explorar (@fig-impl-explorar) combina buscador, categorías y etiquetas. Categorías y etiquetas forman dos grupos rotulados con sus chips en la propia página, de modo que las etiquetas se descubren sin necesidad de abrir un resultado. Los filtros activos se muestran con su tipo —«Categoría: IA · quitar» y «Etiqueta: IA · quitar»— para no confundir una categoría con una etiqueta de igual nombre. El estado se refleja en la URL (`?q=IA&etiqueta=privacidad`), así que una búsqueda se puede compartir o recargar. Encima de los resultados se indica el número de resultados y el término; en cada resultado, dónde coincide («Coincide en el título, las etiquetas»).
 
 #figure(
   grid(
@@ -552,9 +568,10 @@ La accesibilidad se ha tenido en cuenta desde el diseño, sobre todo por el perf
 
 - *El color nunca es la única señal.* La opción activa de los ajustes, la sección actual y el botón de guardado combinan relleno, subrayado y texto. Las coincidencias de búsqueda se marcan en negrita y subrayado, no con un fondo de color. La paleta es neutra (grises y sepia), sin parejas rojo-verde.
 - *Contraste suficiente* en los tres temas (@tab-contraste). Todas las combinaciones de texto superan el nivel AA (4,5:1) y el texto principal alcanza el nivel AAA (7:1).
-- *Estado comunicado a tecnologías de apoyo:* los botones de tema y tamaño usan `aria-pressed`, el botón de ajustes usa `aria-expanded` y el interruptor de idioma tiene un `aria-label` que dice a qué idioma cambia.
+- *Estado comunicado a tecnologías de apoyo:* los botones de tema y tamaño y los chips de categoría y etiquetas de Explorar usan `aria-pressed`, el botón de ajustes usa `aria-expanded` y el interruptor de idioma tiene un `aria-label` que dice a qué idioma cambia.
 - *Idioma del documento:* el atributo `lang` del elemento `html` se actualiza al cambiar entre español e inglés, para que los lectores de pantalla pronuncien bien el contenido.
 - *Navegación por teclado:* todos los controles son elementos `button` o `a` nativos y tienen un indicador de foco visible (`:focus-visible` con contorno de 2 px).
+- *Sin enlaces redundantes:* el logotipo lleva a la portada solo con el ratón (`aria-hidden` y `tabindex="-1"`), de forma que el teclado y los lectores de pantalla encuentran un único enlace a la portada, el de «Inicio», con un texto que describe su destino.
 - *Texto escalable:* tres tamaños de letra y unidades relativas a la variable `--letra`.
 
 #figure(
@@ -570,26 +587,67 @@ La accesibilidad se ha tenido en cuenta desde el diseño, sobre todo por el perf
 
 == Evaluación con WAVE
 
-Se ha evaluado cada página con la extensión de navegador de WAVE @wave. La @tab-wave recoge los resultados.
-
-#pendiente[pasar la extensión WAVE por las cinco páginas (con un tema y un idioma cualquiera) y anotar errores, errores de contraste y avisos. Añadir una captura de WAVE de al menos una página y comentar cómo se corrigió cada error.]
+Se ha evaluado el sitio con la extensión de navegador de WAVE @wave, tal y como pide el enunciado. La extensión analiza la página tal como se muestra en el navegador, de modo que revisa también el contenido que genera el JavaScript. Además de las cinco páginas, se han revisado los estados interactivos (búsqueda con resultados y sin resultados, ajustes de lectura abiertos, noticia guardada y noticia no encontrada), los tres temas de color y los dos idiomas, porque la paleta activa cambia los colores que se miden y la interfaz se ofrece en español y en inglés: 17 evaluaciones en total. La @tab-wave resume los resultados por página.
 
 #figure(
   table(
     columns: (1.5fr, 1fr, 1fr, 1fr),
     table.header[Página][Errores][Contraste][Avisos],
-    [`index.html`], [–], [–], [–],
-    [`explorar.html`], [–], [–], [–],
-    [`indice.html`], [–], [–], [–],
-    [`guardados.html`], [–], [–], [–],
-    [`noticia.html`], [–], [–], [–],
+    [`index.html`], [0], [0], [1],
+    [`explorar.html`], [0], [0], [1],
+    [`indice.html`], [0], [0], [1],
+    [`guardados.html`], [0], [0], [1],
+    [`noticia.html`], [0], [0], [1],
   ),
-  caption: [Resultados de WAVE por página.],
+  caption: [Resultados de WAVE por página, con el tema claro y el idioma español. Los estados interactivos, los otros dos temas y el inglés dan los mismos números.],
 ) <tab-wave>
+
+La @fig-wave recoge la extensión sobre la portada: sin errores, sin errores de contraste y con una puntuación AIM de 10 sobre 10.
+
+#figure(
+  marco("img/accesibilidad/wave-index.png"),
+  caption: [La extensión de WAVE sobre `index.html`: 0 errores y 0 errores de contraste, con el aviso del enlace redundante.],
+) <fig-wave>
+
+=== El error de contraste detectado y corregido
+
+En la primera pasada, WAVE detectó un error de contraste en el interruptor de idioma («Very low contrast», 1,16:1): medía el texto de la etiqueta activa contra el fondo claro del botón. En pantalla eso no ocurre, porque la etiqueta activa se apoya sobre la píldora oscura que se desliza, pero esa píldora es el pseudo-elemento `::before` y WAVE no la tiene en cuenta al medir. Se ha corregido dando a la etiqueta activa el mismo relleno oscuro como fondo real, sin quitar la píldora que se desliza (`css/estilos.css`):
+
+```css
+.boton-idioma:not(.en) span:nth-child(1),
+.boton-idioma.en span:nth-child(2) {
+  color: var(--activo-texto);
+  background: var(--activo-fondo);
+  border-radius: 999px;
+}
+```
+
+Así la etiqueta activa tiene el mismo contraste que el resto de la interfaz (17,4:1 en el tema claro, @tab-contraste) y WAVE no reporta ya errores de contraste en ninguno de los tres temas.
+
+=== El aviso del enlace redundante
+
+El único aviso de todas las evaluaciones es «Redundant link»: WAVE señala que el logotipo y el enlace «Inicio» llevan a la misma dirección. Se ha revisado y no se retira ninguno de los dos: pulsar el logotipo para volver a la portada es una convención esperada y el propio análisis valora el patrón *B1* _Multiple ways to navigate_, ofrecer varias formas de llegar al mismo sitio (@analisis). Eso sí, para que la redundancia no pese al usar el teclado ni un lector de pantalla, el enlace del logotipo se ha marcado como decorativo (`aria-hidden="true"` y `tabindex="-1"`), de modo que lo único que se anuncia y se recorre es el enlace «Inicio», con un texto que deja claro su destino. El aviso sigue apareciendo en el informe porque WAVE lo deduce del código, no de cómo se usa la página.
+
+Como recuerda la propia extensión, ninguna herramienta sustituye la revisión manual: las medidas del apartado anterior se han comprobado además navegando con teclado y con lector de pantalla.
 
 == Validación W3C
 
-#pendiente[validar los cinco HTML con el W3C Markup Validation Service (#link("https://validator.w3.org/")[validator.w3.org]) e indicar aquí el resultado.]
+Antes de entregar, los cinco HTML se han validado con el W3C Markup Validation Service (#link("https://validator.w3.org/")[validator.w3.org]), enviando el código fuente de cada página. Las cinco validan sin errores ni avisos, como resume la @tab-w3c.
+
+#figure(
+  table(
+    columns: (1.5fr, 1fr, 1fr),
+    table.header[Página][Errores][Avisos],
+    [`index.html`], [0], [0],
+    [`explorar.html`], [0], [0],
+    [`indice.html`], [0], [0],
+    [`guardados.html`], [0], [0],
+    [`noticia.html`], [0], [0],
+  ),
+  caption: [Resultados del W3C Markup Validation Service por página.],
+) <tab-w3c>
+
+El validador comprueba el código fuente de cada página. El contenido que genera el JavaScript (listas de noticias, tarjetas, resultados de búsqueda y panel de ajustes) sigue esa misma estructura, con elementos semánticos y los atributos ARIA que ha revisado WAVE en el apartado anterior.
 
 = Evaluación de usabilidad <usabilidad>
 
@@ -682,7 +740,7 @@ El grupo evaluador completó todos los pasos de la tarea. La búsqueda de «orde
 
 Además, el grupo probó en móvil una búsqueda sin resultados, que mostró «0 resultados» y el botón «Limpiar búsqueda y filtros», y revisó la disposición de Explorar a 390, 768 y 1280 píxeles.
 
-== Sugerencias del grupo evaluador
+== Sugerencias del grupo evaluador <sugerencias>
 
 Además del cuestionario, el grupo evaluador propuso cuatro mejoras a partir de su recorrido:
 
@@ -691,7 +749,14 @@ Además del cuestionario, el grupo evaluador propuso cuatro mejoras a partir de 
 + *Hacer más visible la barra de progreso.* Su grosor y su posición en el borde hacen que pueda pasar desapercibida.
 + *Permitir comentar.* Al final de la noticia buscaron cómo dejar un comentario y solo encontraron las etiquetas y las noticias relacionadas.
 
-#pendiente[indicar qué cambios se han hecho a partir de estas sugerencias.]
+A partir de estas sugerencias se han hecho tres cambios en el prototipo y se ha decidido el alcance del cuarto punto:
+
++ *Etiquetas con acceso visible en Explorar.* Categorías y etiquetas forman ahora dos grupos rotulados con sus chips en la propia página, de modo que las etiquetas se descubren sin necesidad de abrir un resultado y se activan o se quitan con un clic. Además, los filtros activos indican su tipo —«Categoría: IA · quitar» y «Etiqueta: IA · quitar»—, con lo que ya no se confunde la categoría «IA» con la etiqueta «IA» (@fig-impl-explorar; `explorar.html` y `js/explorar.js`).
++ *Guardados más cerca en móvil.* Cuando la noticia está guardada, junto al botón «#sym.checkmark Noticia guardada» aparece el enlace «Ver guardados #sym.arrow», que lleva directamente a la sección de guardados y evita tener que abrir el menú en el móvil (`js/noticia.js`).
++ *Barra de progreso más visible.* La barra pasa de 4 a 6 px y se dibuja sobre una pista de fondo que ocupa todo el ancho de la pantalla, de modo que se percibe desde el inicio de la lectura, no solo cuando avanza (`css/estilos.css` y `js/noticia.js`).
++ *Comentarios.* No se han implementado. Un sistema de comentarios necesita un servidor que almacene los mensajes y una forma de identificar a quien comenta, y nodo es un prototipo estático, hecho solo con HTML, CSS y JavaScript y que se abre directamente en el navegador, sin cuentas. La única alternativa sin servidor, guardar los comentarios en `localStorage`, daría a cada lector una lista privada que nadie más vería, lo que no responde a lo que buscaba el grupo evaluador, y recurrir a un servicio externo (por ejemplo, Disqus) añadiría una dependencia ajena al prototipo. Por eso los comentarios se mantienen como evolución futura junto a las cuentas de usuario (@conclusiones), dentro del límite de alcance ya declarado (@objetivo).
+
+Los tres primeros cambios no alteran la estructura ni la navegación del sitio (@estructura): acortan recorridos y hacen más visible el estado, sin añadir pantallas nuevas.
 
 = Conclusiones <conclusiones>
 

@@ -52,6 +52,7 @@ function pintarPagina() {
     <p class="meta">${t("redaccion")} · ${fechaNoticia()} · ${minutosLectura(noticia)} ${t("minLectura")}</p>
     <div class="acciones">
       <button class="boton boton-guardar ${guardada ? "activo" : ""}" data-id="${noticia.id}">${guardada ? t("noticiaGuardada") : t("guardarNoticia")}</button>
+      ${guardada ? `<a class="enlace-guardados" href="guardados.html">${t("verGuardados")} →</a>` : ""}
       <button class="boton" id="boton-ajustes" aria-expanded="${ajustesAbiertos}">${t("ajustes")}</button>
     </div>`;
 
@@ -97,7 +98,8 @@ function moverProgreso() {
   if (total > 0) {
     porcentaje = (window.scrollY / total) * 100;
   }
-  document.getElementById("progreso").style.width = porcentaje + "%";
+  // el ancho del relleno lo fija la variable --progreso de la barra
+  document.getElementById("progreso").style.setProperty("--progreso", porcentaje + "%");
 }
 
 document.addEventListener("click", function (e) {
