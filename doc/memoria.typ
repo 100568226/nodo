@@ -52,9 +52,9 @@
 
 = Introducción
 
-Este documento recoge el proceso de diseño y la implementación de *nodo*, una revista digital de noticias breves sobre tecnología y grandes empresas tecnológicas. El caso práctico pide diseñar una plataforma web de publicaciones que combine la maquetación de una revista digital con funciones de personalización de la lectura y marcadores, y que funcione en escritorio, tablet y móvil.
+Este documento recoge el proceso de diseño y la implementación de *nodo*, una revista digital de noticias breves sobre tecnología y grandes empresas tecnológicas. El caso práctico pide diseñar una plataforma web de publicaciones que combine la maquetación de una revista digital con funcionalidades interactivas de personalización de la lectura, marcadores y comentarios, y que funcione en escritorio, tablet y móvil.
 
-El objetivo de nodo es que cualquier persona pueda leer una noticia de tecnología en pocos minutos, con comodidad y sin ruido: titular claro, resumen corto, tiempo de lectura y nada de publicidad intrusiva. Sobre esa idea se han construido los requisitos obligatorios del enunciado (tres temas de color, tamaño de letra, barra de progreso, tiempo de lectura, guardados, filtro por etiquetas, índice automático y buscador con resaltado) y algunas funciones propias, como el cambio de idioma entre español e inglés o las noticias relacionadas.
+El objetivo de nodo es que cualquier persona pueda leer una noticia de tecnología en pocos minutos, con comodidad y sin ruido: titular claro, resumen corto, tiempo de lectura y nada de publicidad intrusiva. Sobre esa idea se han construido los requisitos obligatorios del enunciado (tres temas de color, tamaño de letra, barra de progreso, tiempo de lectura, guardados, filtro por etiquetas, índice automático y buscador con resaltado) y algunas funciones propias, como el cambio de idioma entre español e inglés o las noticias relacionadas. Los comentarios entre lectores, también citados en el enunciado, se han quedado fuera del prototipo porque exigen un servidor y cuentas de usuario, como se justifica en @sugerencias.
 
 Para llegar al diseño se ha seguido una metodología centrada en el usuario, cuyas fases dan estructura a esta memoria:
 
@@ -217,7 +217,7 @@ Se han definido tres perfiles de usuario: Elena y Marcos son propios del grupo y
   align(left)[_Que cualquier persona pueda leer una noticia de tecnología en pocos minutos, con comodidad y sin ruido, desde el móvil o el ordenador._],
 ))
 
-El público son personas interesadas en la actualidad tecnológica que buscan una lectura rápida, sencilla y accesible, en el móvil durante los trayectos y en el portátil en casa. La lectura se organiza en una sola columna: titular, resumen y tiempo de lectura, sin anuncios. Como límite consciente del alcance, los artículos guardados y las preferencias se conservan en el navegador del usuario, sin cuentas ni servidor.
+El público son personas interesadas en la actualidad tecnológica que buscan una lectura rápida, sencilla y accesible, en el móvil durante los trayectos y en el portátil en casa. La lectura se organiza en una sola columna: titular, resumen y tiempo de lectura, sin anuncios. Como límite consciente del alcance, los artículos guardados y las preferencias se conservan en el navegador del usuario, sin cuentas ni servidor, y por esa misma razón no hay comentarios de los lectores (@sugerencias).
 
 == Funcionalidades
 
@@ -434,22 +434,38 @@ function minutosLectura(noticia) {
 }
 ```
 
-La *barra de progreso* es un elemento fijo en la parte superior cuya anchura se actualiza con el desplazamiento:
+La *barra de progreso* es un elemento fijo en la parte superior de 6 px, formado por una pista de fondo siempre visible y por un relleno cuyo ancho controla la variable CSS `--progreso`, de forma que la barra se percibe desde el inicio de la lectura y no solo cuando avanza:
+
+```css
+.progreso {
+  height: 6px;
+  background: var(--linea);
+}
+.progreso::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--progreso, 0%);
+  background: var(--texto);
+}
+```
+
+El ancho del relleno se actualiza con el desplazamiento desde el JavaScript:
 
 ```js
 function moverProgreso() {
   const total = document.documentElement.scrollHeight - window.innerHeight;
   let porcentaje = 100;
   if (total > 0) porcentaje = (window.scrollY / total) * 100;
-  document.getElementById("progreso").style.width = porcentaje + "%";
+  document.getElementById("progreso").style.setProperty("--progreso", porcentaje + "%");
 }
 ```
 
-Al final de cada noticia aparecen sus etiquetas, que llevan a Explorar ya filtrado, y hasta tres *noticias relacionadas*, elegidas por coincidencia de categoría y de etiquetas.
+Cuando la noticia está guardada, junto al botón «#sym.checkmark Noticia guardada» aparece el enlace «Ver guardados #sym.arrow», pensado sobre todo para el móvil, donde esa sección está dentro del menú. Al final de cada noticia aparecen sus etiquetas, que llevan a Explorar ya filtrado, y hasta tres *noticias relacionadas*, elegidas por coincidencia de categoría y de etiquetas.
 
 === Explorar
 
-Explorar (@fig-impl-explorar) combina buscador, categorías y etiquetas. El estado se refleja en la URL (`?q=IA&etiqueta=privacidad`), así que una búsqueda se puede compartir o recargar. Encima de los resultados se indica el número de resultados y el término; en cada resultado, dónde coincide («Coincide en el título, las etiquetas»).
+Explorar (@fig-impl-explorar) combina buscador, categorías y etiquetas. Categorías y etiquetas forman dos grupos rotulados con sus chips en la propia página, de modo que las etiquetas se descubren sin necesidad de abrir un resultado. Los filtros activos se muestran con su tipo —«Categoría: IA · quitar» y «Etiqueta: IA · quitar»— para no confundir una categoría con una etiqueta de igual nombre. El estado se refleja en la URL (`?q=IA&etiqueta=privacidad`), así que una búsqueda se puede compartir o recargar. Encima de los resultados se indica el número de resultados y el término; en cada resultado, dónde coincide («Coincide en el título, las etiquetas»).
 
 #figure(
   grid(
@@ -552,7 +568,7 @@ La accesibilidad se ha tenido en cuenta desde el diseño, sobre todo por el perf
 
 - *El color nunca es la única señal.* La opción activa de los ajustes, la sección actual y el botón de guardado combinan relleno, subrayado y texto. Las coincidencias de búsqueda se marcan en negrita y subrayado, no con un fondo de color. La paleta es neutra (grises y sepia), sin parejas rojo-verde.
 - *Contraste suficiente* en los tres temas (@tab-contraste). Todas las combinaciones de texto superan el nivel AA (4,5:1) y el texto principal alcanza el nivel AAA (7:1).
-- *Estado comunicado a tecnologías de apoyo:* los botones de tema y tamaño usan `aria-pressed`, el botón de ajustes usa `aria-expanded` y el interruptor de idioma tiene un `aria-label` que dice a qué idioma cambia.
+- *Estado comunicado a tecnologías de apoyo:* los botones de tema y tamaño y los chips de categoría y etiquetas de Explorar usan `aria-pressed`, el botón de ajustes usa `aria-expanded` y el interruptor de idioma tiene un `aria-label` que dice a qué idioma cambia.
 - *Idioma del documento:* el atributo `lang` del elemento `html` se actualiza al cambiar entre español e inglés, para que los lectores de pantalla pronuncien bien el contenido.
 - *Navegación por teclado:* todos los controles son elementos `button` o `a` nativos y tienen un indicador de foco visible (`:focus-visible` con contorno de 2 px).
 - *Texto escalable:* tres tamaños de letra y unidades relativas a la variable `--letra`.
@@ -682,7 +698,7 @@ El grupo evaluador completó todos los pasos de la tarea. La búsqueda de «orde
 
 Además, el grupo probó en móvil una búsqueda sin resultados, que mostró «0 resultados» y el botón «Limpiar búsqueda y filtros», y revisó la disposición de Explorar a 390, 768 y 1280 píxeles.
 
-== Sugerencias del grupo evaluador
+== Sugerencias del grupo evaluador <sugerencias>
 
 Además del cuestionario, el grupo evaluador propuso cuatro mejoras a partir de su recorrido:
 
@@ -691,7 +707,14 @@ Además del cuestionario, el grupo evaluador propuso cuatro mejoras a partir de 
 + *Hacer más visible la barra de progreso.* Su grosor y su posición en el borde hacen que pueda pasar desapercibida.
 + *Permitir comentar.* Al final de la noticia buscaron cómo dejar un comentario y solo encontraron las etiquetas y las noticias relacionadas.
 
-#pendiente[indicar qué cambios se han hecho a partir de estas sugerencias.]
+A partir de estas sugerencias se han hecho tres cambios en el prototipo y se ha decidido el alcance del cuarto punto:
+
++ *Etiquetas con acceso visible en Explorar.* Categorías y etiquetas forman ahora dos grupos rotulados con sus chips en la propia página, de modo que las etiquetas se descubren sin necesidad de abrir un resultado y se activan o se quitan con un clic. Además, los filtros activos indican su tipo —«Categoría: IA · quitar» y «Etiqueta: IA · quitar»—, con lo que ya no se confunde la categoría «IA» con la etiqueta «IA» (@fig-impl-explorar; `explorar.html` y `js/explorar.js`).
++ *Guardados más cerca en móvil.* Cuando la noticia está guardada, junto al botón «#sym.checkmark Noticia guardada» aparece el enlace «Ver guardados #sym.arrow», que lleva directamente a la sección de guardados y evita tener que abrir el menú en el móvil (`js/noticia.js`).
++ *Barra de progreso más visible.* La barra pasa de 4 a 6 px y se dibuja sobre una pista de fondo que ocupa todo el ancho de la pantalla, de modo que se percibe desde el inicio de la lectura, no solo cuando avanza (`css/estilos.css` y `js/noticia.js`).
++ *Comentarios.* No se han implementado. Un sistema de comentarios necesita un servidor que almacene los mensajes y una forma de identificar a quien comenta, y nodo es un prototipo estático, hecho solo con HTML, CSS y JavaScript y que se abre directamente en el navegador, sin cuentas. La única alternativa sin servidor, guardar los comentarios en `localStorage`, daría a cada lector una lista privada que nadie más vería, lo que no responde a lo que buscaba el grupo evaluador, y recurrir a un servicio externo (por ejemplo, Disqus) añadiría una dependencia ajena al prototipo. Por eso los comentarios se mantienen como evolución futura junto a las cuentas de usuario (@conclusiones), dentro del límite de alcance ya declarado (@objetivo).
+
+Los tres primeros cambios no alteran la estructura ni la navegación del sitio (@estructura): acortan recorridos y hacen más visible el estado, sin añadir pantallas nuevas.
 
 = Conclusiones <conclusiones>
 
