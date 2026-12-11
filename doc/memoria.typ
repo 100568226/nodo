@@ -587,14 +587,14 @@ Se ha evaluado cada página con la extensión de navegador de WAVE @wave. La @ta
 
 == Metodología
 
-La usabilidad se ha evaluado con el cuestionario _System Usability Scale_ (SUS) @brooke, con la participación de otro grupo de la asignatura como evaluador. Cada evaluador realizó la siguiente tarea, que recorre las funcionalidades implementadas:
+La usabilidad se ha evaluado con el cuestionario _System Usability Scale_ (SUS) @brooke, con la participación del grupo 14 de la asignatura como evaluador (Fabián Navarro, Raúl Zapatero, Esteban Garcia y Egoitz Aguirregoitia, evaluadores 1 a 4 de las tablas), sobre la versión publicada de la web. Cada evaluador realizó la siguiente tarea, que recorre las funcionalidades implementadas:
 
-+ Desde la portada, guardar la noticia «La IA llega a más ordenadores personales».
-+ Abrirla, cambiar el tema a sepia y la letra a grande, y leer hasta el final observando la barra de progreso.
-+ Cambiar el idioma a inglés y volver a español.
-+ En Explorar, buscar «IA», filtrar por la etiqueta Privacidad y después limpiar los filtros.
-+ Desde el Índice, abrir una noticia de Dispositivos.
-+ Ir a Guardados y quitar la noticia guardada.
++ Empezar en la portada y entrar en Explorar.
++ Buscar «ordenadores» y filtrar el resultado por la etiqueta Privacidad.
++ Abrir «La IA llega a más ordenadores personales», comprobar su tiempo de lectura y guardarla.
++ En Ajustes de lectura, poner el tema oscuro y la letra grande, y avanzar en la lectura observando la barra de progreso.
++ Volver a la lista y localizar en el Índice la noticia sobre reparación de móviles.
++ Ir a Guardados, comprobar que la primera noticia sigue ahí y quitarla.
 
 Después, cada evaluador indicó su rango de edad y su género y respondió a los diez ítems del SUS (#link(<ap-sus>)[Apéndice B]) en una escala de 1 (totalmente en desacuerdo) a 5 (totalmente de acuerdo). La puntuación individual se calcula como:
 
@@ -605,9 +605,14 @@ con un resultado entre 0 y 100. La media del grupo es el promedio de las puntuac
 // Respuestas de cada evaluador: edad, género y los 10 ítems del SUS (1 a 5).
 // Ejemplo: (edad: "18-24", genero: "Mujer", r: (4, 2, 5, 1, 4, 2, 5, 1, 4, 2)),
 #let evaluaciones = (
+  (edad: "18-24", genero: "Hombre", r: (4, 1, 5, 1, 4, 2, 5, 1, 5, 1)),
+  (edad: "18-24", genero: "Hombre", r: (3, 2, 4, 1, 4, 3, 4, 2, 4, 2)),
+  (edad: "18-24", genero: "Hombre", r: (4, 2, 4, 1, 4, 2, 4, 2, 4, 1)),
+  (edad: "25-34", genero: "Hombre", r: (3, 2, 4, 1, 3, 3, 4, 2, 4, 2)),
 )
 
 #let puntuacion(r) = 2.5 * range(10).map(i => if calc.even(i) { r.at(i) - 1 } else { 5 - r.at(i) }).sum()
+#let numero(x) = str(calc.round(x, digits: 2)).replace(".", ",")
 
 == Perfil de los evaluadores
 
@@ -651,17 +656,34 @@ con un resultado entre 0 y 100. La media del grupo es el promedio de las puntuac
       table.header[Ev.][Edad][Género][1][2][3][4][5][6][7][8][9][10][SUS],
       ..evaluaciones
         .enumerate()
-        .map(((i, e)) => (str(i + 1), e.edad, e.genero, ..e.r.map(str), [*#calc.round(puntuacion(e.r), digits: 1)*]))
+        .map(((i, e)) => (str(i + 1), e.edad, e.genero, ..e.r.map(str), [*#numero(puntuacion(e.r))*]))
         .flatten(),
-      table.cell(colspan: 13, align: right)[*Media del grupo*], [*#calc.round(media, digits: 1)*],
+      table.cell(colspan: 13, align: right)[*Media del grupo*], [*#numero(media)*],
     ),
     caption: [Respuestas y puntuación SUS de cada evaluador.],
   )
 
-  La puntuación media del grupo es *#calc.round(media, digits: 1)* sobre 100.
+  La puntuación media del grupo es *#numero(media)* sobre 100.
 ]
 
-#pendiente[comentar los resultados: ítems con mejor y peor puntuación, comentarios de los evaluadores y cambios hechos a partir de ellos.]
+Las cuatro puntuaciones superan el valor de referencia de 68 @sauro, aunque con bastante dispersión (de 70 a 92,5). Si se pasa cada respuesta a su contribución de 0 a 4, el ítem mejor valorado es el 4: ningún evaluador cree que necesitaría ayuda técnica para usar la web (contribución media de 4). Le siguen el 10 (3,5) y, empatados en 3,25, la facilidad de uso (ítems 3 y 8), la rapidez de aprendizaje (7), la seguridad al usarla (9) y la poca complejidad (2). Los ítems más flojos son el 1, sobre las ganas de usar la web con frecuencia, y el 6, sobre la consistencia (2,5 cada uno), seguidos del 5, sobre la integración de las funciones (2,75). Esto coincide con las sugerencias del grupo, que apuntan a que no quedaba claro qué se filtraba con categorías y etiquetas y a que Guardados y los comentarios no estaban a mano.
+
+== Recorrido del grupo evaluador
+
+El grupo evaluador completó todos los pasos de la tarea. La búsqueda de «ordenadores» dejó un único resultado con la coincidencia subrayada en el título y la indicación «Coincide en el título, el texto»; al pulsar la etiqueta Privacidad se mantuvo la búsqueda y el filtro apareció arriba como «Privacidad · quitar». La noticia mostraba «2 min de lectura» y, al guardarla, el botón pasó a «#sym.checkmark Noticia guardada». Los ajustes ofrecían los tres temas y los tres tamaños, y la barra de progreso se veía al avanzar en la lectura. «Volver a la lista» recuperó la búsqueda y la etiqueta, el Índice mostró la noticia de reparación de móviles agrupada por categoría y por mes, y Guardados mostró la noticia con el aviso «Solo en este navegador» y, tras quitarla, un estado vacío que explica cómo guardar otra.
+
+Además, el grupo probó en móvil una búsqueda sin resultados, que mostró «0 resultados» y el botón «Limpiar búsqueda y filtros», y revisó la disposición de Explorar a 390, 768 y 1280 píxeles.
+
+== Sugerencias del grupo evaluador
+
+Además del cuestionario, el grupo evaluador propuso cuatro mejoras a partir de su recorrido:
+
++ *Dar a las etiquetas un acceso visible en Explorar.* Las categorías aparecen junto al buscador, pero las etiquetas solo se descubren en los resultados, y como «IA» existe como categoría y como etiqueta no queda claro qué se está filtrando. Valoraron que el estado «Privacidad · quitar» hace fácil deshacer el filtro.
++ *Acercar Guardados en móvil.* La confirmación al guardar es clara, pero en móvil Guardados queda dentro de «Menú»; un acceso directo desde «Noticia guardada» reduciría los pasos para recuperar lo guardado.
++ *Hacer más visible la barra de progreso.* Su grosor y su posición en el borde hacen que pueda pasar desapercibida.
++ *Permitir comentar.* Al final de la noticia buscaron cómo dejar un comentario y solo encontraron las etiquetas y las noticias relacionadas.
+
+#pendiente[indicar qué cambios se han hecho a partir de estas sugerencias.]
 
 = Conclusiones <conclusiones>
 
