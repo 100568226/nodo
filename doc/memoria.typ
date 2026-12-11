@@ -13,10 +13,10 @@
   bibliography-content: bibliography("bibliografia.bib", title: "Bibliografía"),
   appendixes: include "apendices.typ",
   authors: (
-    (name: "Luis", surname: "Fernández Fernández", nia: "100XXXXXX"),
-    (name: "Pablo", surname: "Rumynin Luchok", nia: "100XXXXXX"),
-    (name: "Sergio", surname: "Sánchez-Pascuala Martín", nia: "100XXXXXX"),
-    (name: "Lucas", surname: "Sotomayor Barrios", nia: "100XXXXXX"),
+    (name: "Luis", surname: "Fernández Fernández", nia: "100568226"),
+    (name: "Pablo", surname: "Rumynin Luchok", nia: "100550213"),
+    (name: "Sergio", surname: "Sánchez-Pascuala Martín", nia: "100550812"),
+    (name: "Lucas", surname: "Sotomayor Barrios", nia: "100538813"),
   ),
   toc: true,
   logo: "new",
@@ -373,6 +373,14 @@ El prototipo está hecho solo con HTML, CSS y JavaScript, sin frameworks, para q
   caption: [Ficheros del prototipo.],
 ) <tab-ficheros>
 
+== Uso de inteligencia artificial
+
+Durante la implementación se ha utilizado el modelo de lenguaje Claude Opus 5.5, de Anthropic, a través del entorno de desarrollo T3 Code. La IA se usó para pasar el prototipo diseñado en Figma a una primera versión funcional de la web en HTML, CSS y JavaScript, tomando el boceto como plantilla de partida.
+
+Sobre esa base, el grupo ha hecho a mano varios cambios de interfaz y de experiencia de usuario para mejorar la accesibilidad y la experiencia de uso. Todas las decisiones de diseño (análisis, personas, escenarios, diagramas y boceto) son del grupo, y el código generado se ha revisado y modificado antes de darlo por bueno.
+
+La IA también se ha usado como apoyo en la revisión y redacción de algunos apartados de esta memoria. El detalle de las herramientas, sus versiones, las tareas y cómo se ha adaptado lo generado está en la declaración de uso responsable de IA, que se entrega como documento aparte (`declaracion-ia.pdf`).
+
 == Descripción de las pantallas
 
 === Inicio
@@ -587,7 +595,7 @@ Se ha evaluado cada página con la extensión de navegador de WAVE @wave. La @ta
 
 == Metodología
 
-La usabilidad se ha evaluado con el cuestionario _System Usability Scale_ (SUS) @brooke, con la participación del grupo 14 de la asignatura como evaluador (Fabián Navarro, Raúl Zapatero, Esteban Garcia y Egoitz Aguirregoitia, evaluadores 1 a 4 de las tablas), sobre la versión publicada de la web. Cada evaluador realizó la siguiente tarea, que recorre las funcionalidades implementadas:
+La usabilidad se ha evaluado con el cuestionario _System Usability Scale_ (SUS) @brooke, con la participación del grupo 14 de la asignatura como evaluador (Fabián Navarro, Raúl Zapatero, Esteban García y Egoitz Aguirregoitia, evaluadores 1 a 4 de las tablas), sobre la versión publicada de la web. Cada evaluador realizó la siguiente tarea, que recorre las funcionalidades implementadas:
 
 + Empezar en la portada y entrar en Explorar.
 + Buscar «ordenadores» y filtrar el resultado por la etiqueta Privacidad.

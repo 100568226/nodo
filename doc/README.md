@@ -6,10 +6,12 @@ Para compilar, desde esta carpeta:
 
 ```bash
 typst compile memoria.typ
+typst compile declaracion-ia.typ
 ```
 
 - `memoria.typ`: texto de la memoria
 - `apendices.typ`: fichas de las personas y cuestionario SUS
+- `declaracion-ia.typ`: declaración de uso responsable de IA (se entrega como PDF aparte)
 - `bibliografia.bib`: referencias
 - `img/`: figuras (análisis, personas, diagramas, bocetos y capturas del prototipo)
 
